@@ -126,12 +126,113 @@
       border-radius: 12px;
       font-size: 14px;
       outline: none;
-      transition: border-color 0.2s;
+      transition: border-color 0.2s, background 0.2s;
       background: #ffffff;
+      color: var(--text-main);
     }
 
     select:focus, input:focus {
       border-color: #0284c7;
+    }
+
+    input[readonly] {
+      background: #f1f5f9;
+      color: #334155;
+      cursor: not-allowed;
+    }
+
+    .absent-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #fef9e7;
+      border: 1.5px solid #fde68a;
+      border-radius: 20px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .absent-pill.is-active {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.16);
+    }
+
+    .absent-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .sparkle-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #fde68a;
+      color: #92400e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .absent-text-wrap {
+      min-width: 0;
+    }
+
+    .absent-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.25;
+    }
+
+    .absent-sub {
+      font-size: 11.5px;
+      color: #78350f;
+      margin-top: 2px;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .switch-ui {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background: #64748b;
+      border-radius: 999px;
+      flex-shrink: 0;
+      transition: background 0.2s ease;
+    }
+
+    .switch-ui::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.2s ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .absent-pill.is-active .switch-ui {
+      background: #d97706;
+    }
+
+    .absent-pill.is-active .switch-ui::after {
+      transform: translateX(20px);
     }
 
     .gps-status {
@@ -267,9 +368,18 @@
 
         <div class="form-group">
           <label for="divisiKaryawan">Divisi</label>
-          <select id="divisiKaryawan" required>
-            <option value="" disabled selected>-- Pilih Divisi Kamu --</option>
-          </select>
+          <input type="text" id="divisiKaryawan" placeholder="Otomatis terisi saat pilih nama" readonly required />
+        </div>
+
+        <div id="absentPill" class="absent-pill" role="switch" aria-checked="false" tabindex="0" onclick="toggleTidakMasuk()" onkeydown="handlePillKey(event)">
+          <div class="absent-left">
+            <div class="sparkle-badge">✦</div>
+            <div class="absent-text-wrap">
+              <div class="absent-title">Hari ini nggak masuk kerja?</div>
+              <div class="absent-sub">Kalau nggak kerja, nyalain toggle ini ya!</div>
+            </div>
+          </div>
+          <div class="switch-ui"></div>
         </div>
 
         <div class="form-group">
@@ -301,77 +411,115 @@
   </div>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyMHAF0hy_gEE79JcQekpVHxDRxXaqEvwPCZRhJnK_EAB4bnSa2iYbRW71gjbHKtHEe/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzC1hVYbGcq6jXQAQ3mCInB5I0pTYHgzH2lwGwgA_HV-bxg6hqvbJp3Y-tFwhHikgNn/exec";
 
-    const DAFTAR_KARYAWAN = [
-      "Abdul Hafiz Ramadhan",
-      "Andreas Ricardo Epafroditus",
-      "Angela Febri Uli Harianja",
-      "Arief Maulana",
-      "Aris Jerry Fransiskus",
-      "Ayuningtyas Kasran",
-      "Dafii Kirana Rambo",
-      "Dian Ruhyana",
-      "Eka Ratna Wati",
-      "Eko Kostaman",
-      "Esti Satriani Daeli",
-      "Fiki Liandre",
-      "Firman Idris Rianto",
-      "Ibrow Nababan",
-      "Iska Byantara",
-      "Kurnia Bagus Ivanda",
-      "Lili Novita Sari",
-      "M. Fauzia Rachman",
-      "Marshal Aryuhda",
-      "Mohammad Wisnu",
-      "Mujahadah Taslimah Asyam",
-      "Qonita Dwinta Yulianti",
-      "Riesky Octava Yudi",
-      "Ronal Ependi Tampubolon",
-      "Sri Wahyu Ningsih",
-      "Suyitno",
-      "Tony Harianja",
-      "Uma Rusma"
+    const FALLBACK_KARYAWAN = [
+      { nama: "Abdul Hafiz Ramadhan", divisi: "HSE" },
+      { nama: "Andreas Ricardo Epafroditus", divisi: "FO" },
+      { nama: "Angela Febri Uli Harianja", divisi: "FAT" },
+      { nama: "Arief Maulana", divisi: "CME" },
+      { nama: "Aris Jerry Fransiskus", divisi: "SITAC" },
+      { nama: "Ayuningtyas Kasran", divisi: "FAT" },
+      { nama: "Dafii Kirana Rambo", divisi: "CME" },
+      { nama: "Dian Ruhyana", divisi: "FO" },
+      { nama: "Eka Ratna Wati", divisi: "SITAC" },
+      { nama: "Eko Kostaman", divisi: "FO" },
+      { nama: "Esti Satriani Daeli", divisi: "FO" },
+      { nama: "Fiki Liandre", divisi: "CME" },
+      { nama: "Firman Idris Rianto", divisi: "SUPPORT & GA" },
+      { nama: "Ibrow Nababan", divisi: "CME" },
+      { nama: "Iska Byantara", divisi: "PROJECT CONTROL" },
+      { nama: "Kurnia Bagus Ivanda", divisi: "SITAC" },
+      { nama: "Lili Novita Sari", divisi: "PROJECT CONTROL" },
+      { nama: "M. Fauzia Rachman", divisi: "" },
+      { nama: "Marshal Aryuhda", divisi: "SITAC" },
+      { nama: "Mohammad Wisnu", divisi: "FO" },
+      { nama: "Mujahadah Taslimah Asyam", divisi: "FAT" },
+      { nama: "Qonita Dwinta Yulianti", divisi: "CME" },
+      { nama: "Riesky Octava Yudi", divisi: "FO" },
+      { nama: "Ronal Ependi Tampubolon", divisi: "General Manager" },
+      { nama: "Sri Wahyu Ningsih", divisi: "CME" },
+      { nama: "Suyitno", divisi: "FO" },
+      { nama: "Tony Harianja", divisi: "President Director" },
+      { nama: "Uma Rusma", divisi: "CME" }
     ];
 
-    const DAFTAR_DIVISI = [
-      "President Director",
-      "General Manager",
-      "FO",
-      "CME",
-      "SITAC",
-      "FAT",
-      "LOGISTIK",
-      "PROJECT CONTROL",
-      "HSE",
-      "SUPPORT & GA"
-    ];
+    let mapDivisi = {};
+    let isTidakMasuk = false;
 
-    function isiDropdown() {
-      try {
-        const selectNama = document.getElementById("namaKaryawan");
-        if (selectNama) {
-          DAFTAR_KARYAWAN.forEach(function(nama) {
-            const opt = document.createElement("option");
-            opt.value = nama;
-            opt.textContent = nama;
-            selectNama.appendChild(opt);
-          });
-        }
+    function syncTidakMasukUI() {
+      const pill = document.getElementById("absentPill");
+      const ketInput = document.getElementById("keterangan");
+      if (!pill) return;
 
-        const selectDivisi = document.getElementById("divisiKaryawan");
-        if (selectDivisi) {
-          DAFTAR_DIVISI.forEach(function(divisi) {
-            const opt = document.createElement("option");
-            opt.value = divisi;
-            opt.textContent = divisi;
-            selectDivisi.appendChild(opt);
-          });
+      pill.classList.toggle("is-active", isTidakMasuk);
+      pill.setAttribute("aria-checked", String(isTidakMasuk));
+
+      if (ketInput) {
+        if (isTidakMasuk) {
+          ketInput.placeholder = "Tulis alasannya ya (misal: Sakit, Izin, Cuti)...";
+          ketInput.focus();
+        } else {
+          ketInput.placeholder = "Kosongkan jika hadir normal (atau isi: Izin / WFH)";
         }
-      } catch (e) {
-        console.error(e);
       }
     }
+
+    function toggleTidakMasuk() {
+      isTidakMasuk = !isTidakMasuk;
+      syncTidakMasukUI();
+    }
+
+    function handlePillKey(e) {
+      if (e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        toggleTidakMasuk();
+      }
+    }
+
+    function renderDropdownKaryawan(listKaryawan) {
+      const selectNama = document.getElementById("namaKaryawan");
+      const inputDivisi = document.getElementById("divisiKaryawan");
+      if (!selectNama) return;
+
+      mapDivisi = {};
+      selectNama.innerHTML = '<option value="" disabled selected>-- Pilih Nama Kamu --</option>';
+      if (inputDivisi) inputDivisi.value = "";
+
+      listKaryawan.forEach(function(item) {
+        if (!item || !item.nama) return;
+        const namaBersih = String(item.nama).trim();
+        const divisiBersih = String(item.divisi || "").trim();
+        mapDivisi[namaBersih] = divisiBersih;
+
+        const opt = document.createElement("option");
+        opt.value = namaBersih;
+        opt.textContent = namaBersih;
+        selectNama.appendChild(opt);
+      });
+    }
+
+    async function loadMasterKaryawan() {
+      renderDropdownKaryawan(FALLBACK_KARYAWAN);
+      try {
+        const res = await fetch(SCRIPT_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (data && Array.isArray(data.karyawan) && data.karyawan.length > 0) {
+          renderDropdownKaryawan(data.karyawan);
+        }
+      } catch (e) {
+        console.warn("Pakai daftar cadangan lokal:", e);
+      }
+    }
+
+    document.getElementById("namaKaryawan").addEventListener("change", function() {
+      const namaTerpilih = this.value;
+      const inputDivisi = document.getElementById("divisiKaryawan");
+      if (inputDivisi) {
+        inputDivisi.value = mapDivisi[namaTerpilih] || "";
+      }
+    });
 
     let currentMode = "Clock In";
     let manualOverrideMode = null;
@@ -386,6 +534,7 @@
       const greetingSub = document.getElementById("greetingSub");
       const submitBtn = document.getElementById("submitBtn");
       const overrideBtn = document.getElementById("overrideBtn");
+      const absentPill = document.getElementById("absentPill");
 
       currentMode = mode;
 
@@ -394,10 +543,11 @@
         illustBox.className = "illustration-box day-illust";
         illustBox.textContent = hours < 11 ? "☀️" : "🌤️";
         greetingTitle.textContent = hours < 11 ? "Selamat Pagi!" : "Selamat Siang!";
-        greetingSub.textContent = "Yuk absen masuk dulu sebelum mulai aktivitas hari ini.";
+        greetingSub.textContent = "Yuk absen dulu sebelum mulai aktivitas hari ini.";
         submitBtn.textContent = "Clock In";
         submitBtn.className = "btn-submit btn-clock-in";
         overrideBtn.textContent = "Ubah ke Clock Out";
+        if (absentPill) absentPill.style.display = "flex";
       } else {
         document.body.classList.add("night-mode");
         illustBox.className = "illustration-box night-illust";
@@ -407,6 +557,11 @@
         submitBtn.textContent = "Clock Out";
         submitBtn.className = "btn-submit btn-clock-out";
         overrideBtn.textContent = "Ubah ke Clock In";
+        if (isTidakMasuk) {
+          isTidakMasuk = false;
+          syncTidakMasukUI();
+        }
+        if (absentPill) absentPill.style.display = "none";
       }
     }
 
@@ -513,6 +668,7 @@
       const divisi = document.getElementById("divisiKaryawan").value;
       const keterangan = document.getElementById("keterangan").value.trim();
       const submitBtn = document.getElementById("submitBtn");
+      const tidakMasukAktif = currentMode === "Clock In" && isTidakMasuk;
 
       submitBtn.disabled = true;
       submitBtn.textContent = "Menyimpan absensi...";
@@ -524,7 +680,8 @@
       const payload = {
         nama: nama,
         divisi: divisi,
-        jenis: currentMode,
+        jenis: tidakMasukAktif ? "Clock In" : currentMode,
+        tidakMasuk: tidakMasukAktif,
         alamat: userAddress,
         koordinat: userCoords,
         keterangan: keterangan
@@ -545,7 +702,10 @@
 
         successMessage.classList.remove("late-msg");
 
-        if (currentMode === "Clock In") {
+        if (tidakMasukAktif) {
+          successIcon.textContent = "✦";
+          successMessage.innerHTML = "Kabar udah masuk ya, <b>" + nama + "</b> (" + divisi + ") jam <b>" + jamSubmit + "</b>. Semoga urusannya lancar / cepet sembuh ya, nggak perlu Clock Out hari ini! 🤍";
+        } else if (currentMode === "Clock In") {
           if (totalMinutes > 540) {
             successIcon.innerHTML = '<img src="telat.jpg" alt="Telat" style="width:140px;height:140px;object-fit:cover;border-radius:16px;">';
             successMessage.classList.add("late-msg");
@@ -554,7 +714,7 @@
             successIcon.textContent = "🎉";
             successMessage.innerHTML = "Selamat <b>" + nama + "</b> (" + divisi + "), kamu berhasil absen di jam <b>" + jamSubmit + "</b>, semangat yaa kerja hari ini!! 💪✨";
           }
-       } else {
+        } else {
           successIcon.innerHTML = '<img src="pulang.jpg" alt="Clock Out" style="width:140px;height:140px;object-fit:cover;border-radius:16px;">';
           successMessage.innerHTML = "Selamat <b>" + nama + "</b> (" + divisi + "), makasih udah Clock Out di jam <b>" + jamSubmit + "</b>! Hati-hati di jalan dan selamat istirahat yaa!! 🌙✨";
         }
@@ -569,7 +729,10 @@
 
     function resetForm() {
       manualOverrideMode = null;
+      isTidakMasuk = false;
       document.getElementById("absenForm").reset();
+      document.getElementById("divisiKaryawan").value = "";
+      syncTidakMasukUI();
       document.getElementById("successSection").style.display = "none";
       document.getElementById("mainSection").style.display = "block";
       document.getElementById("submitBtn").disabled = false;
@@ -577,7 +740,8 @@
       detectLocation();
     }
 
-    isiDropdown();
+    loadMasterKaryawan();
+    syncTidakMasukUI();
     updateClockAndMode();
     setInterval(updateClockAndMode, 1000);
     detectLocation();
