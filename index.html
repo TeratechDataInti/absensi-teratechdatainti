@@ -149,17 +149,23 @@
     .illustration-box {
       position: relative;
       z-index: 1;
-      width: 78px;
-      height: 78px;
+      width: 82px;
+      height: 82px;
       margin: 0 auto 10px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.16);
+      border: 2px solid rgba(255, 255, 255, 0.28);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 42px;
+      overflow: hidden;
       animation: floatTree 3s ease-in-out infinite;
+    }
+
+    .illustration-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     @keyframes floatTree {
@@ -220,6 +226,12 @@
       margin-bottom: 6px;
     }
 
+    .required-badge {
+      color: #b91c2c;
+      font-weight: 700;
+      margin-left: 3px;
+    }
+
     select, input {
       width: 100%;
       padding: 12px 14px;
@@ -235,6 +247,17 @@
     select:focus, input:focus {
       border-color: #1f5c47;
       box-shadow: 0 0 0 3px rgba(31, 92, 71, 0.12);
+    }
+
+    input.must-fill {
+      border-color: #d9534f;
+      background: #fff9f8;
+      box-shadow: 0 0 0 3px rgba(185, 28, 44, 0.08);
+    }
+
+    input.must-fill:focus {
+      border-color: #b91c2c;
+      box-shadow: 0 0 0 3px rgba(185, 28, 44, 0.16);
     }
 
     input[readonly] {
@@ -476,7 +499,9 @@
         <span class="twinkle t6">❄</span>
 
         <div class="company-name">PT TERATECH DATA INTI</div>
-        <div id="illustBox" class="illustration-box">🎄</div>
+        <div id="illustBox" class="illustration-box">
+          <img src="firman-santa.png" alt="Mas Firman Santa" />
+        </div>
         <h1 id="greetingTitle">Selamat Pagi!</h1>
         <p id="greetingSub" class="subtitle">Yuk absen masuk dulu sebelum mulai aktivitas hari ini.</p>
       </div>
@@ -511,7 +536,7 @@
         </div>
 
         <div class="form-group">
-          <label for="keterangan">Catatan / Status (Opsional)</label>
+          <label id="keteranganLabel" for="keterangan">Catatan / Status (Opsional)</label>
           <input type="text" id="keterangan" placeholder="Kosongkan jika hadir normal (atau isi: Izin / WFH)" />
         </div>
 
@@ -594,14 +619,26 @@
     function syncTidakMasukUI() {
       const pill = document.getElementById("absentPill");
       const ketInput = document.getElementById("keterangan");
+      const ketLabel = document.getElementById("keteranganLabel");
       if (!pill) return;
 
       pill.classList.toggle("is-active", isTidakMasuk);
       pill.setAttribute("aria-checked", String(isTidakMasuk));
 
-      if (ketInput) {
+      if (ketLabel) {
         if (isTidakMasuk) {
-          ketInput.placeholder = "Tulis alasannya ya (misal: Sakit, Izin, Cuti)...";
+          ketLabel.innerHTML = 'Alasan Tidak Masuk <span class="required-badge">*Wajib diisi</span>';
+        } else {
+          ketLabel.textContent = "Catatan / Status (Opsional)";
+        }
+      }
+
+      if (ketInput) {
+        ketInput.required = isTidakMasuk;
+        ketInput.classList.toggle("must-fill", isTidakMasuk);
+
+        if (isTidakMasuk) {
+          ketInput.placeholder = "Wajib tulis alasannya ya (misal: Sakit, Izin, Cuti)...";
           ketInput.focus();
         } else {
           ketInput.placeholder = "Kosongkan jika hadir normal (atau isi: Izin / WFH)";
@@ -679,12 +716,13 @@
       const submitBtn = document.getElementById("submitBtn");
       const overrideBtn = document.getElementById("overrideBtn");
       const absentPill = document.getElementById("absentPill");
+      const firmanStickerHTML = '<img src="firman-santa.png" alt="Mas Firman Santa" />';
 
       currentMode = mode;
 
       if (mode === "Clock In") {
         document.body.classList.remove("night-mode");
-        illustBox.textContent = "🎄";
+        illustBox.innerHTML = firmanStickerHTML;
         greetingTitle.textContent = hours < 11 ? "Selamat Pagi!" : "Selamat Siang!";
         greetingSub.textContent = "Yuk absen masuk dulu sebelum mulai aktivitas hari ini.";
         submitBtn.textContent = "Clock In";
@@ -693,7 +731,7 @@
         if (absentPill) absentPill.style.display = "flex";
       } else {
         document.body.classList.add("night-mode");
-        illustBox.textContent = "🎅";
+        illustBox.innerHTML = firmanStickerHTML;
         greetingTitle.textContent = "Waktunya Pulang!";
         greetingSub.textContent = "Terima kasih untuk kerja kerasmu hari ini. Jangan lupa Clock Out ya!";
         submitBtn.textContent = "Clock Out";
@@ -799,18 +837,26 @@
     document.getElementById("absenForm").addEventListener("submit", async function(e) {
       e.preventDefault();
 
+      const nama = document.getElementById("namaKaryawan").value;
+      const divisi = document.getElementById("divisiKaryawan").value;
+      const ketEl = document.getElementById("keterangan");
+      const keterangan = ketEl.value.trim();
+      const submitBtn = document.getElementById("submitBtn");
+      const tidakMasukAktif = currentMode === "Clock In" && isTidakMasuk;
+
+      if (tidakMasukAktif && keterangan.length < 3) {
+        ketEl.classList.add("must-fill");
+        ketEl.focus();
+        alert("Karena toggle 'Hari ini nggak masuk kerja?' dinyalain, tulis dulu alasannya di kolom catatan ya (minimal 3 huruf, misal: Sakit, Izin, Cuti)!");
+        return;
+      }
+
       if (!isLocationReady || !userCoords) {
         showLocationBlockedUI("Kamu belum bisa absen sebelum lokasi/GPS dinyalakan.");
         alert("Lokasi belum dinyalakan! Aktifkan GPS / izin lokasi dulu ya sebelum Clock In / Clock Out.");
         detectLocation();
         return;
       }
-
-      const nama = document.getElementById("namaKaryawan").value;
-      const divisi = document.getElementById("divisiKaryawan").value;
-      const keterangan = document.getElementById("keterangan").value.trim();
-      const submitBtn = document.getElementById("submitBtn");
-      const tidakMasukAktif = currentMode === "Clock In" && isTidakMasuk;
 
       submitBtn.disabled = true;
       submitBtn.textContent = "Menyimpan absensi...";
