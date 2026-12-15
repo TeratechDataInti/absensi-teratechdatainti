@@ -134,6 +134,7 @@
     .form-group {
       margin-bottom: 12px;
       text-align: left;
+      position: relative;
     }
 
     label {
@@ -164,6 +165,168 @@
       background: #f2f6f3;
       color: #425c52;
     }
+
+    .date-picker-trigger {
+      cursor: pointer;
+      background: #ffffff !important;
+      color: var(--text-main) !important;
+    }
+
+    .selected-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .date-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #e4f1e8;
+      color: #164434;
+      border: 1px solid #b9d7c3;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+
+    .date-chip button {
+      background: none;
+      border: none;
+      color: #164434;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0 2px;
+      line-height: 1;
+    }
+
+    /* Kalender Popup Multi-Tanggal */
+    .calendar-popover {
+      display: none;
+      margin-top: 8px;
+      background: #ffffff;
+      border: 1.5px solid #b7d2c2;
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 12px 26px rgba(20, 56, 44, 0.14);
+    }
+
+    .calendar-popover.open {
+      display: block;
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .cal-controls {
+      display: flex;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .cal-controls select {
+      padding: 6px 8px;
+      font-size: 12.5px;
+      border-radius: 9px;
+    }
+
+    .cal-nav-btn {
+      background: #eef5f0;
+      border: 1px solid #c9ddd1;
+      color: var(--text-main);
+      border-radius: 9px;
+      width: 32px;
+      height: 32px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .cal-nav-btn:hover {
+      background: #dceae2;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .cal-day {
+      height: 34px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .cal-day:hover:not(:disabled) {
+      background: #e6f2ea;
+    }
+
+    .cal-day.is-selected {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .cal-day.is-weekend:not(.is-selected) {
+      color: #b91c2c;
+    }
+
+    .cal-day:disabled {
+      color: transparent;
+      cursor: default;
+    }
+
+    .cal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #edf3ef;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .cal-footer-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .cal-mini-btn {
+      background: none;
+      border: none;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 6px;
+    }
+
+    .cal-clear-btn { color: #b91c2c; }
+    .cal-done-btn { color: var(--accent); background: #e6f4ea; }
 
     textarea {
       min-height: 70px;
@@ -285,6 +448,12 @@
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzC1hVYbGcq6jXQAQ3mCInB5I0pTYHgzH2lwGwgA_HV-bxg6hqvbJp3Y-tFwhHikgNn/exec";
 
+    const BULAN_INDO = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+    const BULAN_PANJANG = [
+      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ];
+
     function initSnowflakes() {
       const snowLayer = document.getElementById("snowLayer");
       if (!snowLayer) return;
@@ -307,6 +476,121 @@
     const token = urlParams.get("token");
 
     let karyawanMap = {};
+    let selectedIsoDates = [];
+    let viewYear = 2026;
+    let viewMonth = 11; // Desember 2026
+
+    function formatIsoToIndo(isoStr) {
+      const parts = isoStr.split("-");
+      const y = Number(parts[0]);
+      const m = Number(parts[1]) - 1;
+      const d = Number(parts[2]);
+      return d + " " + BULAN_INDO[m] + " " + y;
+    }
+
+    function syncSelectedDatesUI() {
+      selectedIsoDates.sort();
+      const inputEl = document.getElementById("tanggalCuti");
+      const chipsEl = document.getElementById("selectedChips");
+      const jmlEl = document.getElementById("jumlahHari");
+      if (!inputEl || !chipsEl) return;
+
+      const formattedList = selectedIsoDates.map(formatIsoToIndo);
+      inputEl.value = formattedList.join(", ");
+
+      if (jmlEl && selectedIsoDates.length > 0) {
+        jmlEl.value = selectedIsoDates.length;
+      }
+
+      if (selectedIsoDates.length === 0) {
+        chipsEl.innerHTML = "";
+        return;
+      }
+
+      chipsEl.innerHTML = selectedIsoDates.map((iso, idx) => `
+        <span class="date-chip">
+          ${formattedList[idx]}
+          <button type="button" aria-label="Hapus tanggal" onclick="removeIsoDate('${iso}')">×</button>
+        </span>
+      `).join("");
+    }
+
+    function removeIsoDate(iso) {
+      selectedIsoDates = selectedIsoDates.filter(d => d !== iso);
+      syncSelectedDatesUI();
+      renderCalendarGrid();
+    }
+
+    function toggleIsoDate(iso) {
+      if (selectedIsoDates.includes(iso)) {
+        selectedIsoDates = selectedIsoDates.filter(d => d !== iso);
+      } else {
+        selectedIsoDates.push(iso);
+      }
+      syncSelectedDatesUI();
+      renderCalendarGrid();
+    }
+
+    function toggleCalendarPopover(forceOpen) {
+      const pop = document.getElementById("calendarPopover");
+      if (!pop) return;
+      const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : !pop.classList.contains("open");
+      pop.classList.toggle("open", shouldOpen);
+      if (shouldOpen) renderCalendarGrid();
+    }
+
+    function changeCalendarMonth(delta) {
+      viewMonth += delta;
+      if (viewMonth > 11) {
+        viewMonth = 0;
+        viewYear++;
+      } else if (viewMonth < 0) {
+        viewMonth = 11;
+        viewYear--;
+      }
+      renderCalendarGrid();
+    }
+
+    function renderCalendarGrid() {
+      const monthSelect = document.getElementById("calMonthSelect");
+      const yearSelect = document.getElementById("calYearSelect");
+      const daysContainer = document.getElementById("calDays");
+      const countLabel = document.getElementById("calSelectedCount");
+      if (!daysContainer || !monthSelect || !yearSelect) return;
+
+      monthSelect.value = String(viewMonth);
+      yearSelect.value = String(viewYear);
+
+      const firstDayIndex = new Date(viewYear, viewMonth, 1).getDay(); // 0=Min
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+      let html = "";
+      for (let i = 0; i < firstDayIndex; i++) {
+        html += `<button type="button" class="cal-day" disabled></button>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const mm = String(viewMonth + 1).padStart(2, "0");
+        const dd = String(day).padStart(2, "0");
+        const iso = `${viewYear}-${mm}-${dd}`;
+        const dayOfWeek = new Date(viewYear, viewMonth, day).getDay();
+        const isSelected = selectedIsoDates.includes(iso);
+        const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+
+        const cls = [
+          "cal-day",
+          isSelected ? "is-selected" : "",
+          isWeekend ? "is-weekend" : ""
+        ].filter(Boolean).join(" ");
+
+        html += `<button type="button" class="${cls}" onclick="toggleIsoDate('${iso}')">${day}</button>`;
+      }
+
+      daysContainer.innerHTML = html;
+      if (countLabel) {
+        countLabel.textContent = selectedIsoDates.length + " tanggal dipilih";
+      }
+    }
 
     async function init() {
       initSnowflakes();
@@ -318,9 +602,18 @@
     }
 
     async function renderCutiForm() {
+      selectedIsoDates = [];
+      viewYear = 2026;
+      viewMonth = 11;
+
       document.getElementById("heroBanner").classList.remove("stage-2");
       document.getElementById("pageTitle").textContent = "Pengajuan Cuti Karyawan";
       document.getElementById("pageSub").textContent = "Otomatis terhubung ke data kuota & atasan kamu.";
+
+      const yearOptions = [2026, 2027, 2028]
+        .map(y => `<option value="${y}">${y}</option>`).join("");
+      const monthOptions = BULAN_PANJANG
+        .map((m, idx) => `<option value="${idx}">${m}</option>`).join("");
 
       const content = document.getElementById("appContent");
       content.innerHTML = `
@@ -349,18 +642,51 @@
           </div>
 
           <div class="form-group">
-            <label for="tanggalCuti">Tanggal Cuti Diambil</label>
-            <input type="text" id="tanggalCuti" placeholder="Contoh: 23, 24, 28 Des 2026" required />
+            <label for="tanggalCuti">Tanggal Cuti Diambil (Klik untuk pilih di kalender)</label>
+            <input
+              type="text"
+              id="tanggalCuti"
+              class="date-picker-trigger"
+              readonly
+              placeholder="Klik di sini untuk pilih 1 atau beberapa tanggal..."
+              required
+              onclick="toggleCalendarPopover()"
+            />
+            <div id="selectedChips" class="selected-chips"></div>
+
+            <div id="calendarPopover" class="calendar-popover">
+              <div class="cal-header">
+                <button type="button" class="cal-nav-btn" onclick="changeCalendarMonth(-1)" aria-label="Bulan sebelumnya">‹</button>
+                <div class="cal-controls">
+                  <select id="calMonthSelect" onchange="viewMonth = Number(this.value); renderCalendarGrid();">${monthOptions}</select>
+                  <select id="calYearSelect" onchange="viewYear = Number(this.value); renderCalendarGrid();">${yearOptions}</select>
+                </div>
+                <button type="button" class="cal-nav-btn" onclick="changeCalendarMonth(1)" aria-label="Bulan berikutnya">›</button>
+              </div>
+
+              <div class="cal-weekdays">
+                <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+              </div>
+              <div id="calDays" class="cal-days"></div>
+
+              <div class="cal-footer">
+                <span id="calSelectedCount">0 tanggal dipilih</span>
+                <div class="cal-footer-btns">
+                  <button type="button" class="cal-mini-btn cal-clear-btn" onclick="selectedIsoDates = []; syncSelectedDatesUI(); renderCalendarGrid();">Reset</button>
+                  <button type="button" class="cal-mini-btn cal-done-btn" onclick="toggleCalendarPopover(false)">Selesai</button>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div class="row-2">
             <div class="form-group">
               <label for="jumlahHari">Jumlah Hari</label>
-              <input type="number" id="jumlahHari" min="1" step="1" placeholder="Misal: 3" required />
+              <input type="number" id="jumlahHari" min="0.5" step="0.5" placeholder="Otomatis terisi" required />
             </div>
             <div class="form-group">
               <label for="tglMasukKembali">Tanggal Masuk Kerja</label>
-              <input type="text" id="tglMasukKembali" placeholder="Contoh: 4 Jan 2027" required />
+              <input type="text" id="tglMasukKembali" placeholder="Contoh: 7 Jan 2027" required />
             </div>
           </div>
 
@@ -419,7 +745,14 @@
           e.preventDefault();
           const nama = selectEl.value;
           const emp = karyawanMap[nama];
+          const tanggalCutiStr = document.getElementById("tanggalCuti").value.trim();
           const jmlHari = Number(document.getElementById("jumlahHari").value);
+
+          if (!tanggalCutiStr) {
+            alert("Pilih dulu tanggal cuti di kalender ya.");
+            toggleCalendarPopover(true);
+            return;
+          }
 
           if (emp && jmlHari > emp.sisaCuti) {
             alert("Jumlah hari cuti melebihi sisa kuota kamu (" + emp.sisaCuti + " hari).");
@@ -433,7 +766,7 @@
           const payload = {
             action: "submit_cuti",
             nama: nama,
-            tanggalCuti: document.getElementById("tanggalCuti").value.trim(),
+            tanggalCuti: tanggalCutiStr,
             jumlahHari: jmlHari,
             tglMasukKembali: document.getElementById("tglMasukKembali").value.trim(),
             alasanCuti: document.getElementById("alasanCuti").value.trim(),
@@ -454,7 +787,7 @@
                 <div style="font-size:44px;margin-bottom:8px;">✅</div>
                 <h3 style="margin:0 0 6px;">Pengajuan Cuti Terkirim!</h3>
                 <p style="font-size:13px;color:#4b6359;line-height:1.5;">
-                  Data pengajuan atas nama <b>${nama}</b> (${jmlHari} hari) sudah masuk ke sheet dan siap diproses pengiriman email approval.
+                  Data pengajuan atas nama <b>${nama}</b> (${tanggalCutiStr} — ${jmlHari} hari) sudah masuk ke sheet dan siap diproses pengiriman email approval.
                 </p>
                 <button type="button" class="btn btn-primary" style="margin-top:12px;" onclick="renderCutiForm()">Ajukan Cuti Lain</button>
               </div>
