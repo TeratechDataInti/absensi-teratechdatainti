@@ -194,11 +194,6 @@
       border-radius: 16px;
       padding: 12px;
       margin-bottom: 16px;
-      transition: transform 0.2s ease;
-    }
-
-    .clock-box.tick {
-      transform: scale(1.01);
     }
 
     .live-time {
@@ -840,13 +835,8 @@
 
         const liveTimeEl = document.getElementById("liveTime");
         const liveDateEl = document.getElementById("liveDate");
-        const clockBox = document.getElementById("clockBox");
         if (liveTimeEl) liveTimeEl.textContent = timeStr;
         if (liveDateEl) liveDateEl.textContent = dateStr;
-        if (clockBox) {
-          clockBox.classList.add("tick");
-          setTimeout(() => clockBox.classList.remove("tick"), 180);
-        }
 
         const autoMode = (totalMinutes >= 240 && totalMinutes <= 899) ? "Clock In" : "Clock Out";
         const activeMode = manualOverrideMode || autoMode;
