@@ -413,3 +413,642 @@
       width: 100%;
       padding: 15px;
       border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.3s, box-shadow 0.25s;
+    }
+
+    .btn-submit:active { transform: scale(0.98); }
+    .btn-submit:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .btn-clock-in {
+      background: var(--accent);
+      box-shadow: 0 10px 22px rgba(2, 132, 199, 0.24);
+    }
+    .btn-clock-in:hover { background: var(--accent-hover); }
+
+    .btn-clock-out {
+      background: var(--out-btn);
+      box-shadow: 0 10px 22px rgba(15, 118, 110, 0.24);
+    }
+    .btn-clock-out:hover { background: var(--out-btn-hover); }
+
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.45);
+      transform: scale(0);
+      animation: rippleAnim 0.55s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes rippleAnim {
+      to { transform: scale(3.5); opacity: 0; }
+    }
+
+    .override-wrap {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-cuti-link {
+      display: inline-block;
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: underline;
+      padding: 4px 8px;
+    }
+
+    .btn-cuti-link:hover {
+      color: var(--accent-hover);
+    }
+
+    .btn-override {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .btn-override:hover {
+      color: var(--text-main);
+    }
+
+    .success-box {
+      display: none;
+      padding: 12px 4px;
+      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .success-icon {
+      font-size: 54px;
+      margin-bottom: 10px;
+      animation: sunFloat 2.8s ease-in-out infinite;
+    }
+
+    .success-msg {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--text-main);
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      padding: 16px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+    }
+
+    .success-msg.late-msg {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+    }
+
+    .btn-reset {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-reset:hover {
+      background: var(--accent-hover);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="ambientLayer" class="ambient-layer" aria-hidden="true"></div>
+
+  <div id="cardEl" class="card">
+    <div id="mainSection">
+      <div class="hero-banner">
+        <div class="company-name">PT TERATECH DATA INTI</div>
+        <div id="illustBox" class="illustration-box">
+          <svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true">
+            <defs>
+              <radialGradient id="sunGrad" cx="40%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#fde047" />
+                <stop offset="65%" stop-color="#f59e0b" />
+                <stop offset="100%" stop-color="#ea580c" />
+              </radialGradient>
+            </defs>
+            <g fill="url(#sunGrad)">
+              <circle cx="32" cy="32" r="14" />
+              <circle cx="32" cy="11" r="4.2" />
+              <circle cx="32" cy="53" r="4.2" />
+              <circle cx="11" cy="32" r="4.2" />
+              <circle cx="53" cy="32" r="4.2" />
+              <circle cx="17.1" cy="17.1" r="4.2" />
+              <circle cx="46.9" cy="46.9" r="4.2" />
+              <circle cx="46.9" cy="17.1" r="4.2" />
+              <circle cx="17.1" cy="46.9" r="4.2" />
+            </g>
+          </svg>
+        </div>
+        <h1 id="greetingTitle">Selamat Pagi!</h1>
+        <p id="greetingSub" class="subtitle">Yuk absen masuk dulu sebelum mulai aktivitas hari ini.</p>
+      </div>
+
+      <div id="clockBox" class="clock-box">
+        <div id="liveTime" class="live-time">00:00:00</div>
+        <div id="liveDate" class="live-date">Memuat tanggal...</div>
+      </div>
+
+      <form id="absenForm">
+        <div class="form-group">
+          <label for="namaKaryawan">Nama Karyawan</label>
+          <select id="namaKaryawan" required>
+            <option value="" disabled selected>-- Pilih Nama Kamu --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="divisiKaryawan">Divisi</label>
+          <input type="text" id="divisiKaryawan" placeholder="Otomatis terisi saat pilih nama" readonly required />
+        </div>
+
+        <div id="absentPill" class="absent-pill" role="switch" aria-checked="false" tabindex="0" onclick="toggleTidakMasuk()" onkeydown="handlePillKey(event)">
+          <div class="absent-left">
+            <div class="sparkle-badge">✦</div>
+            <div class="absent-text-wrap">
+              <div class="absent-title">Hari ini nggak masuk kerja?</div>
+              <div class="absent-sub">Kalau nggak kerja, nyalain toggle ini ya!</div>
+            </div>
+          </div>
+          <div class="switch-ui"></div>
+        </div>
+
+        <div class="form-group">
+          <label id="keteranganLabel" for="keterangan">Catatan / Status (Opsional)</label>
+          <input type="text" id="keterangan" placeholder="Kosongkan jika hadir normal (atau isi: Izin / WFH)" />
+        </div>
+
+        <div id="gpsBox" class="gps-status">
+          📍 Mendeteksi lokasi kamu...
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn-submit btn-clock-in">
+          Clock In
+        </button>
+
+        <div class="override-wrap">
+          <a href="cuti.html" class="btn-cuti-link">Ajukan Cuti / Izin</a>
+          <button type="button" id="overrideBtn" class="btn-override" onclick="toggleManualMode()">
+            Ubah ke Clock Out
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div id="successSection" class="success-box">
+      <div id="successIcon" class="success-icon">✅</div>
+      <div id="successMessage" class="success-msg"></div>
+      <button type="button" class="btn-reset" onclick="resetForm()">Kembali ke Halaman Awal</button>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzC1hVYbGcq6jXQAQ3mCInB5I0pTYHgzH2lwGwgA_HV-bxg6hqvbJp3Y-tFwhHikgNn/exec";
+
+    const FALLBACK_KARYAWAN = [
+      { nama: "Abdul Hafiz Ramadhan", divisi: "HSE" },
+      { nama: "Andreas Ricardo Epafroditus", divisi: "FO" },
+      { nama: "Angela Febri Uli Harianja", divisi: "FAT" },
+      { nama: "Arief Maulana", divisi: "CME" },
+      { nama: "Aris Jerry Fransiskus", divisi: "SITAC" },
+      { nama: "Ayuningtyas Kasran", divisi: "FAT" },
+      { nama: "Dafii Kirana Rambo", divisi: "CME" },
+      { nama: "Dian Ruhyana", divisi: "FO" },
+      { nama: "Eka Ratna Wati", divisi: "SITAC" },
+      { nama: "Eko Kostaman", divisi: "FO" },
+      { nama: "Esti Satriani Daeli", divisi: "FO" },
+      { nama: "Fiki Liandre", divisi: "CME" },
+      { nama: "Firman Idris Rianto", divisi: "SUPPORT & GA" },
+      { nama: "Ibrow Nababan", divisi: "CME" },
+      { nama: "Iska Byantara", divisi: "PROJECT CONTROL" },
+      { nama: "Kurnia Bagus Ivanda", divisi: "SITAC" },
+      { nama: "Lili Novita Sari", divisi: "PROJECT CONTROL" },
+      { nama: "M. Fauzia Rachman", divisi: "" },
+      { nama: "Marshal Aryuhda", divisi: "SITAC" },
+      { nama: "Mohammad Wisnu", divisi: "FO" },
+      { nama: "Mujahadah Taslimah Asyam", divisi: "FAT" },
+      { nama: "Qonita Dwinta Yulianti", divisi: "CME" },
+      { nama: "Riesky Octava Yudi", divisi: "FO" },
+      { nama: "Ronal Ependi Tampubolon", divisi: "General Manager" },
+      { nama: "Sri Wahyu Ningsih", divisi: "CME" },
+      { nama: "Suyitno", divisi: "FO" },
+      { nama: "Tony Harianja", divisi: "President Director" },
+      { nama: "Uma Rusma", divisi: "CME" }
+    ];
+
+    function initAmbientOrbs() {
+      const layer = document.getElementById("ambientLayer");
+      if (!layer) return;
+      const configs = [
+        { size: 220, top: "8%", left: "10%", dur: "13s" },
+        { size: 280, top: "60%", left: "72%", dur: "16s" },
+        { size: 180, top: "78%", left: "14%", dur: "11s" }
+      ];
+      configs.forEach(cfg => {
+        const orb = document.createElement("span");
+        orb.className = "orb";
+        orb.style.width = cfg.size + "px";
+        orb.style.height = cfg.size + "px";
+        orb.style.top = cfg.top;
+        orb.style.left = cfg.left;
+        orb.style.setProperty("--dur", cfg.dur);
+        layer.appendChild(orb);
+      });
+    }
+
+    function spawnRipple(btn, e) {
+      const rect = btn.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      const x = (e && e.clientX ? e.clientX : rect.left + rect.width / 2) - rect.left - size / 2;
+      const y = (e && e.clientY ? e.clientY : rect.top + rect.height / 2) - rect.top - size / 2;
+      const circle = document.createElement("span");
+      circle.className = "ripple";
+      circle.style.width = circle.style.height = size + "px";
+      circle.style.left = x + "px";
+      circle.style.top = y + "px";
+      btn.appendChild(circle);
+      setTimeout(() => circle.remove(), 600);
+    }
+
+    function shakeCard() {
+      const card = document.getElementById("cardEl");
+      if (!card) return;
+      card.classList.remove("shake");
+      void card.offsetWidth;
+      card.classList.add("shake");
+    }
+
+    let mapDivisi = {};
+    let isTidakMasuk = false;
+
+    function syncTidakMasukUI() {
+      const pill = document.getElementById("absentPill");
+      const ketInput = document.getElementById("keterangan");
+      const ketLabel = document.getElementById("keteranganLabel");
+      if (!pill) return;
+
+      pill.classList.toggle("is-active", isTidakMasuk);
+      pill.setAttribute("aria-checked", String(isTidakMasuk));
+
+      if (ketLabel) {
+        if (isTidakMasuk) {
+          ketLabel.innerHTML = 'Alasan Tidak Masuk <span class="required-badge">*Wajib diisi</span>';
+        } else {
+          ketLabel.textContent = "Catatan / Status (Opsional)";
+        }
+      }
+
+      if (ketInput) {
+        ketInput.required = isTidakMasuk;
+        ketInput.classList.toggle("must-fill", isTidakMasuk);
+
+        if (isTidakMasuk) {
+          ketInput.placeholder = "Wajib tulis alasannya ya (misal: Sakit, Izin, Cuti)...";
+          ketInput.focus();
+        } else {
+          ketInput.placeholder = "Kosongkan jika hadir normal (atau isi: Izin / WFH)";
+        }
+      }
+    }
+
+    function toggleTidakMasuk() {
+      isTidakMasuk = !isTidakMasuk;
+      syncTidakMasukUI();
+    }
+
+    function handlePillKey(e) {
+      if (e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        toggleTidakMasuk();
+      }
+    }
+
+    function renderDropdownKaryawan(listKaryawan) {
+      const selectNama = document.getElementById("namaKaryawan");
+      const inputDivisi = document.getElementById("divisiKaryawan");
+      if (!selectNama) return;
+
+      mapDivisi = {};
+      selectNama.innerHTML = '<option value="" disabled selected>-- Pilih Nama Kamu --</option>';
+      if (inputDivisi) inputDivisi.value = "";
+
+      listKaryawan.forEach(function(item) {
+        if (!item || !item.nama) return;
+        const namaBersih = String(item.nama).trim();
+        const divisiBersih = String(item.divisi || "").trim();
+        mapDivisi[namaBersih] = divisiBersih;
+
+        const opt = document.createElement("option");
+        opt.value = namaBersih;
+        opt.textContent = namaBersih;
+        selectNama.appendChild(opt);
+      });
+    }
+
+    async function loadMasterKaryawan() {
+      renderDropdownKaryawan(FALLBACK_KARYAWAN);
+      try {
+        const res = await fetch(SCRIPT_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (data && Array.isArray(data.karyawan) && data.karyawan.length > 0) {
+          renderDropdownKaryawan(data.karyawan);
+        }
+      } catch (e) {
+        console.warn("Pakai daftar cadangan lokal:", e);
+      }
+    }
+
+    document.getElementById("namaKaryawan").addEventListener("change", function() {
+      const namaTerpilih = this.value;
+      const inputDivisi = document.getElementById("divisiKaryawan");
+      if (inputDivisi) {
+        inputDivisi.value = mapDivisi[namaTerpilih] || "";
+      }
+    });
+
+    let currentMode = "Clock In";
+    let manualOverrideMode = null;
+
+    function padZero(n) {
+      return n < 10 ? "0" + n : "" + n;
+    }
+
+    function applyModeUI(mode, hours) {
+      const illustBox = document.getElementById("illustBox");
+      const greetingTitle = document.getElementById("greetingTitle");
+      const greetingSub = document.getElementById("greetingSub");
+      const submitBtn = document.getElementById("submitBtn");
+      const overrideBtn = document.getElementById("overrideBtn");
+      const absentPill = document.getElementById("absentPill");
+
+      currentMode = mode;
+
+      if (mode === "Clock In") {
+        document.body.classList.remove("night-mode");
+        illustBox.innerHTML = `
+          <svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true">
+            <defs>
+              <radialGradient id="sunGrad" cx="40%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#fde047" />
+                <stop offset="65%" stop-color="#f59e0b" />
+                <stop offset="100%" stop-color="#ea580c" />
+              </radialGradient>
+            </defs>
+            <g fill="url(#sunGrad)">
+              <circle cx="32" cy="32" r="14" />
+              <circle cx="32" cy="11" r="4.2" />
+              <circle cx="32" cy="53" r="4.2" />
+              <circle cx="11" cy="32" r="4.2" />
+              <circle cx="53" cy="32" r="4.2" />
+              <circle cx="17.1" cy="17.1" r="4.2" />
+              <circle cx="46.9" cy="46.9" r="4.2" />
+              <circle cx="46.9" cy="17.1" r="4.2" />
+              <circle cx="17.1" cy="46.9" r="4.2" />
+            </g>
+          </svg>
+        `;
+        greetingTitle.textContent = hours < 11 ? "Selamat Pagi!" : "Selamat Siang!";
+        greetingSub.textContent = "Yuk absen masuk dulu sebelum mulai aktivitas hari ini.";
+        submitBtn.textContent = "Clock In";
+        submitBtn.className = "btn-submit btn-clock-in";
+        overrideBtn.textContent = "Ubah ke Clock Out";
+        if (absentPill) absentPill.style.display = "flex";
+      } else {
+        document.body.classList.add("night-mode");
+        illustBox.innerHTML = '<span style="font-size:38px;">🌙</span>';
+        greetingTitle.textContent = "Waktunya Pulang!";
+        greetingSub.textContent = "Terima kasih untuk kerja kerasmu hari ini. Jangan lupa Clock Out ya!";
+        submitBtn.textContent = "Clock Out";
+        submitBtn.className = "btn-submit btn-clock-out";
+        overrideBtn.textContent = "Ubah ke Clock In";
+        if (isTidakMasuk) {
+          isTidakMasuk = false;
+          syncTidakMasukUI();
+        }
+        if (absentPill) absentPill.style.display = "none";
+      }
+    }
+
+    function toggleManualMode() {
+      const hours = new Date().getHours();
+      const targetMode = currentMode === "Clock In" ? "Clock Out" : "Clock In";
+      manualOverrideMode = targetMode;
+      applyModeUI(targetMode, hours);
+    }
+
+    function updateClockAndMode() {
+      try {
+        const now = new Date();
+        const hours = now.getHours();
+        const minutes = now.getMinutes();
+        const seconds = now.getSeconds();
+        const totalMinutes = hours * 60 + minutes;
+
+        const timeStr = padZero(hours) + ":" + padZero(minutes) + ":" + padZero(seconds);
+
+        const hariList = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+        const bulanList = [
+          "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+          "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+        ];
+        const dateStr = hariList[now.getDay()] + ", " + now.getDate() + " " + bulanList[now.getMonth()] + " " + now.getFullYear();
+
+        const liveTimeEl = document.getElementById("liveTime");
+        const liveDateEl = document.getElementById("liveDate");
+        if (liveTimeEl) liveTimeEl.textContent = timeStr;
+        if (liveDateEl) liveDateEl.textContent = dateStr;
+
+        const autoMode = (totalMinutes >= 240 && totalMinutes <= 899) ? "Clock In" : "Clock Out";
+        const activeMode = manualOverrideMode || autoMode;
+        applyModeUI(activeMode, hours);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    let isLocationReady = false;
+    let userCoords = "";
+    let userAddress = "";
+
+    function showLocationBlockedUI(reasonText) {
+      isLocationReady = false;
+      const gpsBox = document.getElementById("gpsBox");
+      gpsBox.classList.remove("gps-ready");
+      gpsBox.classList.add("gps-error");
+      gpsBox.innerHTML =
+        "⚠️ <b>Lokasi belum dinyalakan!</b><br>" +
+        reasonText + "<br>" +
+        "<button type='button' class='btn-retry-gps' onclick='detectLocation()'>Cek Ulang Lokasi</button>";
+    }
+
+    function detectLocation() {
+      const gpsBox = document.getElementById("gpsBox");
+      gpsBox.classList.remove("gps-error", "gps-ready");
+
+      if (!navigator.geolocation) {
+        showLocationBlockedUI("Browser tidak mendukung deteksi lokasi.");
+        return;
+      }
+
+      isLocationReady = false;
+      gpsBox.innerHTML = "📍 Mendeteksi lokasi kamu...";
+
+      navigator.geolocation.getCurrentPosition(
+        async function(pos) {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lon = pos.coords.longitude.toFixed(6);
+          userCoords = lat + ", " + lon;
+          isLocationReady = true;
+          gpsBox.classList.remove("gps-error");
+          gpsBox.classList.add("gps-ready");
+          gpsBox.innerHTML = "📍 Koordinat: <b>" + userCoords + "</b><br>Mengambil nama jalan...";
+
+          try {
+            const res = await fetch("https://nominatim.openstreetmap.org/reverse?format=json&lat=" + lat + "&lon=" + lon);
+            const data = await res.json();
+            userAddress = data.display_name || userCoords;
+            gpsBox.innerHTML = "📍 <b>Lokasi Terdeteksi:</b><br>" + userAddress;
+          } catch (err) {
+            userAddress = userCoords;
+            gpsBox.innerHTML = "📍 Koordinat terdeteksi: <b>" + userCoords + "</b>";
+          }
+        },
+        function() {
+          showLocationBlockedUI("Aktifkan GPS di HP/browser dan izinkan akses lokasi agar bisa absen.");
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    }
+
+    document.getElementById("absenForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+
+      const submitBtn = document.getElementById("submitBtn");
+      spawnRipple(submitBtn, e);
+
+      const nama = document.getElementById("namaKaryawan").value;
+      const divisi = document.getElementById("divisiKaryawan").value;
+      const ketEl = document.getElementById("keterangan");
+      const keterangan = ketEl.value.trim();
+      const tidakMasukAktif = currentMode === "Clock In" && isTidakMasuk;
+
+      if (tidakMasukAktif && keterangan.length < 3) {
+        ketEl.classList.add("must-fill");
+        ketEl.focus();
+        shakeCard();
+        alert("Karena toggle 'Hari ini nggak masuk kerja?' dinyalain, tulis dulu alasannya di kolom catatan ya (minimal 3 huruf, misal: Sakit, Izin, Cuti)!");
+        return;
+      }
+
+      if (!isLocationReady || !userCoords) {
+        showLocationBlockedUI("Kamu belum bisa absen sebelum lokasi/GPS dinyalakan.");
+        shakeCard();
+        alert("Lokasi belum dinyalakan! Aktifkan GPS / izin lokasi dulu ya sebelum Clock In / Clock Out.");
+        detectLocation();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Menyimpan absensi...";
+
+      const now = new Date();
+      const totalMinutes = now.getHours() * 60 + now.getMinutes();
+      const jamSubmit = padZero(now.getHours()) + ":" + padZero(now.getMinutes());
+
+      const payload = {
+        nama: nama,
+        divisi: divisi,
+        jenis: tidakMasukAktif ? "Clock In" : currentMode,
+        tidakMasuk: tidakMasukAktif,
+        alamat: userAddress,
+        koordinat: userCoords,
+        keterangan: keterangan
+      };
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        document.getElementById("mainSection").style.display = "none";
+        const successSection = document.getElementById("successSection");
+        const successMessage = document.getElementById("successMessage");
+        const successIcon = document.getElementById("successIcon");
+
+        successMessage.classList.remove("late-msg");
+
+        if (tidakMasukAktif) {
+          successIcon.textContent = "📝";
+          successMessage.innerHTML = "Kabar udah masuk ya, <b>" + nama + "</b> (" + divisi + ") jam <b>" + jamSubmit + "</b>. Semoga urusannya lancar / cepet sembuh ya, nggak perlu Clock Out hari ini!";
+        } else if (currentMode === "Clock In") {
+          if (totalMinutes > 540) {
+            successIcon.innerHTML = '<img src="telat.jpg" alt="Telat" style="width:140px;height:140px;object-fit:cover;border-radius:16px;">';
+            successMessage.classList.add("late-msg");
+            successMessage.innerHTML = "Selamat <b>" + nama + "</b>, kamu berhasil Clock In di jam <b>" + jamSubmit + "</b>, <b>TAPI KAMU TELAT!!</b> Besok harus on time ya!";
+          } else {
+            successIcon.textContent = "☀️";
+            successMessage.innerHTML = "Selamat <b>" + nama + "</b> (" + divisi + "), kamu berhasil absen di jam <b>" + jamSubmit + "</b>, semangat yaa kerja hari ini!";
+          }
+        } else {
+          successIcon.innerHTML = '<img src="pulang.jpg" alt="Clock Out" style="width:140px;height:140px;object-fit:cover;border-radius:16px;">';
+          successMessage.innerHTML = "Selamat <b>" + nama + "</b> (" + divisi + "), makasih udah Clock Out di jam <b>" + jamSubmit + "</b>! Hati-hati di jalan dan selamat istirahat yaa!";
+        }
+
+        successSection.style.display = "block";
+      } catch (error) {
+        shakeCard();
+        alert("Gagal mengirim absen. Cek koneksi internet kamu lalu coba lagi.");
+        submitBtn.disabled = false;
+        updateClockAndMode();
+      }
+    });
+
+    function resetForm() {
+      manualOverrideMode = null;
+      isTidakMasuk = false;
+      document.getElementById("absenForm").reset();
+      document.getElementById("divisiKaryawan").value = "";
+      syncTidakMasukUI();
+      document.getElementById("successSection").style.display = "none";
+      document.getElementById("mainSection").style.display = "block";
+      document.getElementById("submitBtn").disabled = false;
+      updateClockAndMode();
+      detectLocation();
+    }
+
+    initAmbientOrbs();
+    loadMasterKaryawan();
+    syncTidakMasukUI();
+    updateClockAndMode();
+    setInterval(updateClockAndMode, 1000);
+    detectLocation();
+  </script>
+</body>
+</html>
