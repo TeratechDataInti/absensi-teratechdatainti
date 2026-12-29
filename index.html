@@ -6,18 +6,20 @@
   <title>Absensi PT Teratech Data Inti</title>
   <style>
     :root {
-      --bg-day: linear-gradient(155deg, #dceae2 0%, #eef5f0 55%, #f9f5ec 100%);
-      --bg-night: linear-gradient(155deg, #10241d 0%, #19382d 55%, #2b141a 100%);
-      --card-bg: #fcfaf4;
-      --banner-in: linear-gradient(160deg, #1f5c47 0%, #164434 100%);
-      --banner-out: linear-gradient(160deg, #6b1d29 0%, #48121b 100%);
-      --text-main: #18362c;
-      --text-muted: #5b7269;
-      --border-soft: #c9ddd1;
-      --btn-in: #b91c2c;
-      --btn-in-hover: #991b1b;
-      --btn-out: #1f5c47;
-      --btn-out-hover: #164434;
+      --bg-day: linear-gradient(155deg, #e7f0f8 0%, #f4f8fc 55%, #ffffff 100%);
+      --bg-night: linear-gradient(155deg, #1b2d45 0%, #243b5a 55%, #162438 100%);
+      --card-bg: #ffffff;
+      --banner-in: linear-gradient(155deg, #eef6ff 0%, #dbeafe 100%);
+      --banner-out: linear-gradient(155deg, #1e3a5f 0%, #0f172a 100%);
+      --text-main: #0f172a;
+      --text-muted: #52647a;
+      --border-soft: #d5e2ef;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-soft: rgba(2, 132, 199, 0.14);
+      --out-btn: #0f766e;
+      --out-btn-hover: #115e59;
+      --danger: #dc2626;
     }
 
     * {
@@ -42,8 +44,8 @@
       background: var(--bg-night);
     }
 
-    /* Animasi salju jatuh halus di latar belakang */
-    .snow-layer {
+    /* Ambient floating orbs (pengganti salju) */
+    .ambient-layer {
       position: fixed;
       inset: 0;
       pointer-events: none;
@@ -51,30 +53,20 @@
       z-index: 0;
     }
 
-    .snowflake {
+    .orb {
       position: absolute;
-      top: -24px;
-      color: rgba(255, 255, 255, 0.85);
-      text-shadow: 0 2px 6px rgba(22, 68, 52, 0.18);
-      animation: snowFall linear infinite;
-      user-select: none;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(2, 132, 199, 0.12) 0%, transparent 70%);
+      animation: orbDrift var(--dur, 14s) ease-in-out infinite alternate;
     }
 
-    @keyframes snowFall {
-      0% {
-        transform: translate3d(0, -24px, 0) rotate(0deg);
-        opacity: 0;
-      }
-      12% {
-        opacity: 0.9;
-      }
-      88% {
-        opacity: 0.9;
-      }
-      100% {
-        transform: translate3d(28px, 105vh, 0) rotate(360deg);
-        opacity: 0;
-      }
+    body.night-mode .orb {
+      background: radial-gradient(circle, rgba(125, 211, 252, 0.1) 0%, transparent 70%);
+    }
+
+    @keyframes orbDrift {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(26px, -34px, 0) scale(1.12); }
     }
 
     .card {
@@ -85,65 +77,61 @@
       max-width: 420px;
       border-radius: 26px;
       padding: 14px 18px 22px;
-      box-shadow: 0 22px 45px rgba(20, 56, 44, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 22px 48px rgba(15, 23, 42, 0.12);
+      border: 1px solid rgba(213, 226, 239, 0.9);
       text-align: center;
+      animation: cardEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Banner atas ala kartu ucapan Natal */
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .card.shake {
+      animation: cardShake 0.34s ease;
+    }
+
+    @keyframes cardShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    /* Banner atas clean */
     .hero-banner {
       position: relative;
       background: var(--banner-in);
+      border: 1px solid #bfdbfe;
       border-radius: 20px;
       padding: 18px 16px 20px;
       margin-bottom: 16px;
-      color: #ffffff;
+      color: var(--text-main);
       overflow: hidden;
-      transition: background 0.5s ease;
+      transition: background 0.5s ease, color 0.4s ease, border-color 0.4s ease;
     }
 
     body.night-mode .hero-banner {
       background: var(--banner-out);
-    }
-
-    .hero-banner::before {
-      content: "";
-      position: absolute;
-      inset: -12px;
-      background:
-        radial-gradient(circle at 22% 38%, rgba(251, 191, 36, 0.14) 0, transparent 42%),
-        radial-gradient(circle at 78% 42%, rgba(251, 113, 133, 0.14) 0, transparent 42%);
-      pointer-events: none;
-    }
-
-    .twinkle {
-      position: absolute;
-      font-size: 13px;
-      animation: twinkleAnim 2.4s ease-in-out infinite;
-      pointer-events: none;
-    }
-
-    .twinkle.t1 { top: 44px; left: 22px; color: #fde68a; animation-delay: 0s; }
-    .twinkle.t2 { top: 64px; left: 48px; color: #fda4af; font-size: 10px; animation-delay: 0.6s; }
-    .twinkle.t3 { top: 88px; left: 24px; color: #d1fae5; font-size: 12px; animation-delay: 1.2s; }
-    .twinkle.t4 { top: 46px; right: 24px; color: #fde68a; animation-delay: 0.4s; }
-    .twinkle.t5 { top: 68px; right: 50px; color: #fcd34d; font-size: 10px; animation-delay: 1s; }
-    .twinkle.t6 { top: 90px; right: 26px; color: #d1fae5; font-size: 12px; animation-delay: 1.5s; }
-
-    @keyframes twinkleAnim {
-      0%, 100% { transform: scale(0.85) rotate(0deg); opacity: 0.55; }
-      50% { transform: scale(1.22) rotate(14deg); opacity: 1; }
+      border-color: rgba(148, 163, 184, 0.25);
+      color: #f8fafc;
     }
 
     .company-name {
       position: relative;
       z-index: 1;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 1.4px;
-      color: #e6f4ec;
+      color: var(--accent);
       text-transform: uppercase;
       margin-bottom: 10px;
+    }
+
+    body.night-mode .company-name {
+      color: #7dd3fc;
     }
 
     .illustration-box {
@@ -153,13 +141,14 @@
       height: 82px;
       margin: 0 auto 10px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.16);
-      border: 2px solid rgba(255, 255, 255, 0.28);
+      background: #ffffff;
+      border: 2.5px solid rgba(2, 132, 199, 0.24);
+      box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.22);
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      animation: floatTree 3s ease-in-out infinite;
+      animation: sunFloat 3.4s ease-in-out infinite, sunHalo 3.4s ease-in-out infinite;
     }
 
     .illustration-box img {
@@ -168,9 +157,14 @@
       object-fit: cover;
     }
 
-    @keyframes floatTree {
-      0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
-      50% { transform: translateY(-6px) rotate(1.5deg); }
+    @keyframes sunFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-5px) scale(1.03); }
+    }
+
+    @keyframes sunHalo {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.22); }
+      50% { box-shadow: 0 0 0 9px rgba(2, 132, 199, 0); }
     }
 
     h1 {
@@ -179,7 +173,7 @@
       margin: 0 0 4px;
       font-size: 21px;
       font-weight: 800;
-      color: #ffffff;
+      color: inherit;
     }
 
     .subtitle {
@@ -187,21 +181,30 @@
       z-index: 1;
       margin: 0;
       font-size: 12.5px;
-      color: rgba(255, 255, 255, 0.88);
+      color: var(--text-muted);
+    }
+
+    body.night-mode .subtitle {
+      color: rgba(226, 232, 240, 0.86);
     }
 
     .clock-box {
-      background: #e9f3ec;
-      border: 1px solid #d5e7dc;
+      background: #f1f6fb;
+      border: 1px solid var(--border-soft);
       border-radius: 16px;
       padding: 12px;
       margin-bottom: 16px;
+      transition: transform 0.2s ease;
+    }
+
+    .clock-box.tick {
+      transform: scale(1.01);
     }
 
     .live-time {
       font-size: 32px;
       font-weight: 800;
-      color: #153e30;
+      color: #0f172a;
       letter-spacing: 1px;
       font-variant-numeric: tabular-nums;
       line-height: 1.15;
@@ -227,7 +230,7 @@
     }
 
     .required-badge {
-      color: #b91c2c;
+      color: var(--danger);
       font-weight: 700;
       margin-left: 3px;
     }
@@ -239,54 +242,53 @@
       border-radius: 13px;
       font-size: 14px;
       outline: none;
-      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s, transform 0.15s;
       background: #ffffff;
       color: var(--text-main);
     }
 
     select:focus, input:focus {
-      border-color: #1f5c47;
-      box-shadow: 0 0 0 3px rgba(31, 92, 71, 0.12);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
     input.must-fill {
-      border-color: #d9534f;
-      background: #fff9f8;
-      box-shadow: 0 0 0 3px rgba(185, 28, 44, 0.08);
-    }
-
-    input.must-fill:focus {
-      border-color: #b91c2c;
-      box-shadow: 0 0 0 3px rgba(185, 28, 44, 0.16);
+      border-color: var(--danger);
+      background: #fff7f7;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
     }
 
     input[readonly] {
-      background: #f3f7f4;
-      color: #365248;
+      background: #f4f8fb;
+      color: #334155;
       cursor: not-allowed;
     }
 
-    /* Pill Tidak Masuk nuansa hangat Natal */
+    /* Toggle Tidak Masuk */
     .absent-pill {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      background: #faece6;
-      border: 1.5px solid #f0cfc3;
+      background: #f4f8fc;
+      border: 1.5px solid var(--border-soft);
       border-radius: 18px;
       padding: 11px 14px;
       margin-bottom: 14px;
       text-align: left;
       cursor: pointer;
-      transition: all 0.22s ease;
+      transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
       user-select: none;
     }
 
+    .absent-pill:active {
+      transform: scale(0.985);
+    }
+
     .absent-pill.is-active {
-      background: #fde2d7;
-      border-color: #e06d53;
-      box-shadow: 0 6px 14px rgba(185, 28, 44, 0.12);
+      background: #fef2f2;
+      border-color: #fca5a5;
+      box-shadow: 0 8px 18px rgba(220, 38, 38, 0.1);
     }
 
     .absent-left {
@@ -301,19 +303,20 @@
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      background: #f5d0a9;
-      color: #9a3412;
+      background: #e0f2fe;
+      color: var(--accent);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 15px;
       flex-shrink: 0;
-      animation: pulseBadge 2.6s ease-in-out infinite;
+      transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
     }
 
-    @keyframes pulseBadge {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.08); }
+    .absent-pill.is-active .sparkle-badge {
+      background: #fee2e2;
+      color: var(--danger);
+      transform: rotate(90deg) scale(1.06);
     }
 
     .absent-text-wrap {
@@ -324,13 +327,13 @@
     .absent-title {
       font-size: 13.5px;
       font-weight: 700;
-      color: #18362c;
+      color: var(--text-main);
       line-height: 1.25;
     }
 
     .absent-sub {
       font-size: 11.5px;
-      color: #7c4a3b;
+      color: var(--text-muted);
       margin-top: 2px;
       line-height: 1.3;
     }
@@ -339,10 +342,10 @@
       position: relative;
       width: 44px;
       height: 24px;
-      background: #52665f;
+      background: #94a3b8;
       border-radius: 999px;
       flex-shrink: 0;
-      transition: background 0.2s ease;
+      transition: background 0.22s ease;
     }
 
     .switch-ui::after {
@@ -354,12 +357,12 @@
       height: 18px;
       border-radius: 50%;
       background: #ffffff;
-      transition: transform 0.2s ease;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
     }
 
     .absent-pill.is-active .switch-ui {
-      background: #b91c2c;
+      background: var(--danger);
     }
 
     .absent-pill.is-active .switch-ui::after {
@@ -368,15 +371,22 @@
 
     .gps-status {
       font-size: 12px;
-      color: #3f574e;
-      background: #eef5f0;
+      color: #334155;
+      background: #f8fafc;
       padding: 10px 12px;
       border-radius: 12px;
-      border: 1px dashed #b9d2c4;
+      border: 1px dashed #cbd5e1;
       margin-bottom: 16px;
       text-align: left;
       line-height: 1.45;
       overflow-wrap: anywhere;
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .gps-status.gps-ready {
+      border-style: solid;
+      border-color: #bae6fd;
+      background: #f0f9ff;
     }
 
     .gps-status.gps-error {
@@ -399,6 +409,8 @@
     }
 
     .btn-submit {
+      position: relative;
+      overflow: hidden;
       width: 100%;
       padding: 15px;
       border: none;
@@ -407,21 +419,36 @@
       font-weight: 700;
       color: #ffffff;
       cursor: pointer;
-      box-shadow: 0 8px 18px rgba(185, 28, 44, 0.22);
-      transition: transform 0.15s, background 0.3s;
+      transition: transform 0.15s, background 0.3s, box-shadow 0.25s;
     }
 
     .btn-submit:active { transform: scale(0.98); }
-    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-submit:disabled { opacity: 0.65; cursor: not-allowed; }
 
-    .btn-clock-in { background: var(--btn-in); }
-    .btn-clock-in:hover { background: var(--btn-in-hover); }
+    .btn-clock-in {
+      background: var(--accent);
+      box-shadow: 0 10px 22px rgba(2, 132, 199, 0.24);
+    }
+    .btn-clock-in:hover { background: var(--accent-hover); }
 
     .btn-clock-out {
-      background: var(--btn-out);
-      box-shadow: 0 8px 18px rgba(31, 92, 71, 0.24);
+      background: var(--out-btn);
+      box-shadow: 0 10px 22px rgba(15, 118, 110, 0.24);
     }
-    .btn-clock-out:hover { background: var(--btn-out-hover); }
+    .btn-clock-out:hover { background: var(--out-btn-hover); }
+
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.45);
+      transform: scale(0);
+      animation: rippleAnim 0.55s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes rippleAnim {
+      to { transform: scale(3.5); opacity: 0; }
+    }
 
     .override-wrap {
       margin-top: 10px;
@@ -433,7 +460,7 @@
 
     .btn-cuti-link {
       display: inline-block;
-      color: #1f5c47;
+      color: var(--accent);
       font-size: 12.5px;
       font-weight: 700;
       text-decoration: underline;
@@ -441,13 +468,13 @@
     }
 
     .btn-cuti-link:hover {
-      color: #153e30;
+      color: var(--accent-hover);
     }
 
     .btn-override {
       background: none;
       border: none;
-      color: #8f3b44;
+      color: var(--text-muted);
       font-size: 12px;
       text-decoration: underline;
       cursor: pointer;
@@ -460,33 +487,39 @@
 
     .success-box {
       display: none;
-      padding: 10px 4px;
+      padding: 12px 4px;
+      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
     }
 
     .success-icon {
       font-size: 54px;
       margin-bottom: 10px;
-      animation: floatTree 2.8s ease-in-out infinite;
+      animation: sunFloat 2.8s ease-in-out infinite;
     }
 
     .success-msg {
       font-size: 15px;
       line-height: 1.6;
       color: var(--text-main);
-      background: #e9f3ec;
-      border: 1px solid #b7d7c3;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
       padding: 16px;
       border-radius: 16px;
       margin-bottom: 16px;
     }
 
     .success-msg.late-msg {
-      background: #fff4e5;
-      border: 1px solid #f5c27b;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
     }
 
     .btn-reset {
-      background: #1f5c47;
+      background: var(--accent);
       color: #ffffff;
       border: none;
       padding: 10px 18px;
@@ -497,33 +530,26 @@
     }
 
     .btn-reset:hover {
-      background: #164434;
+      background: var(--accent-hover);
     }
   </style>
 </head>
 <body>
 
-  <div id="snowLayer" class="snow-layer" aria-hidden="true"></div>
+  <div id="ambientLayer" class="ambient-layer" aria-hidden="true"></div>
 
-  <div class="card">
+  <div id="cardEl" class="card">
     <div id="mainSection">
       <div class="hero-banner">
-        <span class="twinkle t1">✦</span>
-        <span class="twinkle t2">•</span>
-        <span class="twinkle t3">❄</span>
-        <span class="twinkle t4">✦</span>
-        <span class="twinkle t5">•</span>
-        <span class="twinkle t6">❄</span>
-
         <div class="company-name">PT TERATECH DATA INTI</div>
         <div id="illustBox" class="illustration-box">
-          <img src="firman-santa.png" alt="Mas Firman Santa" />
+          <span style="font-size:40px;">☀️</span>
         </div>
         <h1 id="greetingTitle">Selamat Pagi!</h1>
         <p id="greetingSub" class="subtitle">Yuk absen masuk dulu sebelum mulai aktivitas hari ini.</p>
       </div>
 
-      <div class="clock-box">
+      <div id="clockBox" class="clock-box">
         <div id="liveTime" class="live-time">00:00:00</div>
         <div id="liveDate" class="live-date">Memuat tanggal...</div>
       </div>
@@ -575,7 +601,7 @@
     </div>
 
     <div id="successSection" class="success-box">
-      <div id="successIcon" class="success-icon">🎄</div>
+      <div id="successIcon" class="success-icon">✅</div>
       <div id="successMessage" class="success-msg"></div>
       <button type="button" class="btn-reset" onclick="resetForm()">Kembali ke Halaman Awal</button>
     </div>
@@ -615,20 +641,46 @@
       { nama: "Uma Rusma", divisi: "CME" }
     ];
 
-    function initSnowflakes() {
-      const snowLayer = document.getElementById("snowLayer");
-      if (!snowLayer) return;
-      const glyphs = ["❄", "❅", "•"];
-      for (let i = 0; i < 16; i++) {
-        const flake = document.createElement("span");
-        flake.className = "snowflake";
-        flake.textContent = glyphs[i % glyphs.length];
-        flake.style.left = ((i * 6.3) % 96) + "%";
-        flake.style.fontSize = (11 + (i % 4) * 3) + "px";
-        flake.style.animationDuration = (8 + (i % 6) * 1.8) + "s";
-        flake.style.animationDelay = (-1 * (i * 1.1)) + "s";
-        snowLayer.appendChild(flake);
-      }
+    function initAmbientOrbs() {
+      const layer = document.getElementById("ambientLayer");
+      if (!layer) return;
+      const configs = [
+        { size: 220, top: "8%", left: "10%", dur: "13s" },
+        { size: 280, top: "60%", left: "72%", dur: "16s" },
+        { size: 180, top: "78%", left: "14%", dur: "11s" }
+      ];
+      configs.forEach(cfg => {
+        const orb = document.createElement("span");
+        orb.className = "orb";
+        orb.style.width = cfg.size + "px";
+        orb.style.height = cfg.size + "px";
+        orb.style.top = cfg.top;
+        orb.style.left = cfg.left;
+        orb.style.setProperty("--dur", cfg.dur);
+        layer.appendChild(orb);
+      });
+    }
+
+    function spawnRipple(btn, e) {
+      const rect = btn.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      const x = (e && e.clientX ? e.clientX : rect.left + rect.width / 2) - rect.left - size / 2;
+      const y = (e && e.clientY ? e.clientY : rect.top + rect.height / 2) - rect.top - size / 2;
+      const circle = document.createElement("span");
+      circle.className = "ripple";
+      circle.style.width = circle.style.height = size + "px";
+      circle.style.left = x + "px";
+      circle.style.top = y + "px";
+      btn.appendChild(circle);
+      setTimeout(() => circle.remove(), 600);
+    }
+
+    function shakeCard() {
+      const card = document.getElementById("cardEl");
+      if (!card) return;
+      card.classList.remove("shake");
+      void card.offsetWidth;
+      card.classList.add("shake");
     }
 
     let mapDivisi = {};
@@ -734,13 +786,12 @@
       const submitBtn = document.getElementById("submitBtn");
       const overrideBtn = document.getElementById("overrideBtn");
       const absentPill = document.getElementById("absentPill");
-      const firmanStickerHTML = '<img src="firman-santa.png" alt="Mas Firman Santa" />';
 
       currentMode = mode;
 
       if (mode === "Clock In") {
         document.body.classList.remove("night-mode");
-        illustBox.innerHTML = firmanStickerHTML;
+        illustBox.innerHTML = '<span style="font-size:40px;">☀️</span>';
         greetingTitle.textContent = hours < 11 ? "Selamat Pagi!" : "Selamat Siang!";
         greetingSub.textContent = "Yuk absen masuk dulu sebelum mulai aktivitas hari ini.";
         submitBtn.textContent = "Clock In";
@@ -749,7 +800,7 @@
         if (absentPill) absentPill.style.display = "flex";
       } else {
         document.body.classList.add("night-mode");
-        illustBox.innerHTML = firmanStickerHTML;
+        illustBox.innerHTML = '<span style="font-size:38px;">🌙</span>';
         greetingTitle.textContent = "Waktunya Pulang!";
         greetingSub.textContent = "Terima kasih untuk kerja kerasmu hari ini. Jangan lupa Clock Out ya!";
         submitBtn.textContent = "Clock Out";
@@ -789,8 +840,13 @@
 
         const liveTimeEl = document.getElementById("liveTime");
         const liveDateEl = document.getElementById("liveDate");
+        const clockBox = document.getElementById("clockBox");
         if (liveTimeEl) liveTimeEl.textContent = timeStr;
         if (liveDateEl) liveDateEl.textContent = dateStr;
+        if (clockBox) {
+          clockBox.classList.add("tick");
+          setTimeout(() => clockBox.classList.remove("tick"), 180);
+        }
 
         const autoMode = (totalMinutes >= 240 && totalMinutes <= 899) ? "Clock In" : "Clock Out";
         const activeMode = manualOverrideMode || autoMode;
@@ -807,6 +863,7 @@
     function showLocationBlockedUI(reasonText) {
       isLocationReady = false;
       const gpsBox = document.getElementById("gpsBox");
+      gpsBox.classList.remove("gps-ready");
       gpsBox.classList.add("gps-error");
       gpsBox.innerHTML =
         "⚠️ <b>Lokasi belum dinyalakan!</b><br>" +
@@ -816,7 +873,7 @@
 
     function detectLocation() {
       const gpsBox = document.getElementById("gpsBox");
-      gpsBox.classList.remove("gps-error");
+      gpsBox.classList.remove("gps-error", "gps-ready");
 
       if (!navigator.geolocation) {
         showLocationBlockedUI("Browser tidak mendukung deteksi lokasi.");
@@ -833,6 +890,7 @@
           userCoords = lat + ", " + lon;
           isLocationReady = true;
           gpsBox.classList.remove("gps-error");
+          gpsBox.classList.add("gps-ready");
           gpsBox.innerHTML = "📍 Koordinat: <b>" + userCoords + "</b><br>Mengambil nama jalan...";
 
           try {
@@ -855,22 +913,26 @@
     document.getElementById("absenForm").addEventListener("submit", async function(e) {
       e.preventDefault();
 
+      const submitBtn = document.getElementById("submitBtn");
+      spawnRipple(submitBtn, e);
+
       const nama = document.getElementById("namaKaryawan").value;
       const divisi = document.getElementById("divisiKaryawan").value;
       const ketEl = document.getElementById("keterangan");
       const keterangan = ketEl.value.trim();
-      const submitBtn = document.getElementById("submitBtn");
       const tidakMasukAktif = currentMode === "Clock In" && isTidakMasuk;
 
       if (tidakMasukAktif && keterangan.length < 3) {
         ketEl.classList.add("must-fill");
         ketEl.focus();
+        shakeCard();
         alert("Karena toggle 'Hari ini nggak masuk kerja?' dinyalain, tulis dulu alasannya di kolom catatan ya (minimal 3 huruf, misal: Sakit, Izin, Cuti)!");
         return;
       }
 
       if (!isLocationReady || !userCoords) {
         showLocationBlockedUI("Kamu belum bisa absen sebelum lokasi/GPS dinyalakan.");
+        shakeCard();
         alert("Lokasi belum dinyalakan! Aktifkan GPS / izin lokasi dulu ya sebelum Clock In / Clock Out.");
         detectLocation();
         return;
@@ -909,24 +971,25 @@
         successMessage.classList.remove("late-msg");
 
         if (tidakMasukAktif) {
-          successIcon.textContent = "❄️";
-          successMessage.innerHTML = "Kabar udah masuk ya, <b>" + nama + "</b> (" + divisi + ") jam <b>" + jamSubmit + "</b>. Semoga urusannya lancar / cepet sembuh ya, nggak perlu Clock Out hari ini! 🤍";
+          successIcon.textContent = "📝";
+          successMessage.innerHTML = "Kabar udah masuk ya, <b>" + nama + "</b> (" + divisi + ") jam <b>" + jamSubmit + "</b>. Semoga urusannya lancar / cepet sembuh ya, nggak perlu Clock Out hari ini!";
         } else if (currentMode === "Clock In") {
           if (totalMinutes > 540) {
             successIcon.innerHTML = '<img src="telat.jpg" alt="Telat" style="width:140px;height:140px;object-fit:cover;border-radius:16px;">';
             successMessage.classList.add("late-msg");
-            successMessage.innerHTML = "Selamat <b>" + nama + "</b>, kamu berhasil Clock In di jam <b>" + jamSubmit + "</b>, <b>TAPI KAMU TELAT!!</b> 😅 Besok harus on time ya!!!";
+            successMessage.innerHTML = "Selamat <b>" + nama + "</b>, kamu berhasil Clock In di jam <b>" + jamSubmit + "</b>, <b>TAPI KAMU TELAT!!</b> Besok harus on time ya!";
           } else {
-            successIcon.textContent = "🎄";
-            successMessage.innerHTML = "Selamat <b>" + nama + "</b> (" + divisi + "), kamu berhasil absen di jam <b>" + jamSubmit + "</b>, semangat yaa kerja hari ini!! 💪✨";
+            successIcon.textContent = "☀️";
+            successMessage.innerHTML = "Selamat <b>" + nama + "</b> (" + divisi + "), kamu berhasil absen di jam <b>" + jamSubmit + "</b>, semangat yaa kerja hari ini!";
           }
         } else {
           successIcon.innerHTML = '<img src="pulang.jpg" alt="Clock Out" style="width:140px;height:140px;object-fit:cover;border-radius:16px;">';
-          successMessage.innerHTML = "Selamat <b>" + nama + "</b> (" + divisi + "), makasih udah Clock Out di jam <b>" + jamSubmit + "</b>! Hati-hati di jalan dan selamat istirahat yaa!! 🌙✨";
+          successMessage.innerHTML = "Selamat <b>" + nama + "</b> (" + divisi + "), makasih udah Clock Out di jam <b>" + jamSubmit + "</b>! Hati-hati di jalan dan selamat istirahat yaa!";
         }
 
         successSection.style.display = "block";
       } catch (error) {
+        shakeCard();
         alert("Gagal mengirim absen. Cek koneksi internet kamu lalu coba lagi.");
         submitBtn.disabled = false;
         updateClockAndMode();
@@ -946,7 +1009,7 @@
       detectLocation();
     }
 
-    initSnowflakes();
+    initAmbientOrbs();
     loadMasterKaryawan();
     syncTidakMasukUI();
     updateClockAndMode();
