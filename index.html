@@ -141,18 +141,14 @@
       height: 82px;
       margin: 0 auto 10px;
       border-radius: 50%;
-      background: transparent;
-      border: 2.5px solid rgba(2, 132, 199, 0.28);
+      background: #ffffff;
+      border: 2.5px solid rgba(2, 132, 199, 0.24);
       box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.22);
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
       animation: sunFloat 3.4s ease-in-out infinite, sunHalo 3.4s ease-in-out infinite;
-    }
-
-    body.night-mode .illustration-box {
-      border-color: rgba(125, 211, 252, 0.35);
     }
 
     .illustration-box img {
@@ -541,21 +537,9 @@
     <div id="mainSection">
       <div class="hero-banner">
         <div class="company-name">PT TERATECH DATA INTI</div>
-       <div id="illustBox" class="illustration-box">
-          <svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
-            <circle cx="32" cy="32" r="10" fill="#f59e0b" />
-            <g fill="#fbbf24">
-              <circle cx="32" cy="11" r="4" />
-              <circle cx="32" cy="53" r="4" />
-              <circle cx="11" cy="32" r="4" />
-              <circle cx="53" cy="32" r="4" />
-              <circle cx="17.1" cy="17.1" r="3.6" />
-              <circle cx="46.9" cy="46.9" r="3.6" />
-              <circle cx="46.9" cy="17.1" r="3.6" />
-              <circle cx="17.1" cy="46.9" r="3.6" />
-            </g>
-          </svg>
-        </div>        
+        <div id="illustBox" class="illustration-box">
+          <span style="font-size:40px;">☀️</span>
+        </div>
         <h1 id="greetingTitle">Selamat Pagi!</h1>
         <p id="greetingSub" class="subtitle">Yuk absen masuk dulu sebelum mulai aktivitas hari ini.</p>
       </div>
@@ -802,21 +786,7 @@
 
       if (mode === "Clock In") {
         document.body.classList.remove("night-mode");
-       illustBox.innerHTML = `
-          <svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
-            <circle cx="32" cy="32" r="10" fill="#f59e0b" />
-            <g fill="#fbbf24">
-              <circle cx="32" cy="11" r="4" />
-              <circle cx="32" cy="53" r="4" />
-              <circle cx="11" cy="32" r="4" />
-              <circle cx="53" cy="32" r="4" />
-              <circle cx="17.1" cy="17.1" r="3.6" />
-              <circle cx="46.9" cy="46.9" r="3.6" />
-              <circle cx="46.9" cy="17.1" r="3.6" />
-              <circle cx="17.1" cy="46.9" r="3.6" />
-            </g>
-          </svg>
-        `;
+        illustBox.innerHTML = '<span style="font-size:40px;">☀️</span>';
         greetingTitle.textContent = hours < 11 ? "Selamat Pagi!" : "Selamat Siang!";
         greetingSub.textContent = "Yuk absen masuk dulu sebelum mulai aktivitas hari ini.";
         submitBtn.textContent = "Clock In";
